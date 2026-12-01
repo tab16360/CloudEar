@@ -11,8 +11,8 @@ android {
         applicationId = "com.storybox.launcher"
         minSdk = 26
         targetSdk = 33
-        versionCode = 7
-        versionName = "1.2.4"
+        versionCode = 8
+        versionName = "1.2.5"
     }
 
     buildTypes {

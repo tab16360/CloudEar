@@ -1,0 +1,8 @@
+{
+  "versionCode": 8,
+  "versionName": "1.2.5",
+  "apkUrl": "https://github.com/tab16360/CloudEar/releases/download/v1.2.5/CloudEar-v1.2.5.apk",
+  "sha256": "9dce98d58336612709d80a19bbcf3c196618b396ac0216b13cfdbb5ca2ecf702",
+  "notes": "1. 家长控制中心新增应用内检查更新与一键下载安装\n2. 支持 jsDelivr / gh-proxy / ghfast 多线路自动切换，无需翻墙即可检测和下载\n3. 自动校验 APK 文件头与 SHA-256，防止镜像劫持或下坏包",
+  "mirrorUrls": []
+}

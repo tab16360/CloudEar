@@ -353,17 +353,35 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🔧 密码与桌面切换"
+                android:text="🔧 密码、更新与桌面切换"
                 android:textColor="@color/warm_ink"
                 android:textSize="17sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAppVersion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="当前版本：v1.2.5"
+                android:textColor="@color/warm_ink_secondary"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnCheckUpdate"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:minHeight="46dp"
+                android:text="检查应用更新（国内加速线路）" />
 
             <Button
                 android:id="@+id/btnChangePin"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:text="修改家长 PIN 密码" />
 
             <Button

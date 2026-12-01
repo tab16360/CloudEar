@@ -11,12 +11,19 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.storybox.launcher.cloud.CloudSourcesActivity
 import com.storybox.launcher.databinding.ActivityParentControlBinding
+import com.storybox.launcher.update.ReleaseInfo
+import com.storybox.launcher.update.UpdateManager
+import java.io.File
+import kotlin.concurrent.thread
 
 class ParentControlActivity : AppCompatActivity() {
 
@@ -26,6 +33,8 @@ class ParentControlActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityParentControlBinding
     private val prefs by lazy { StoryBoxApp.instance.prefs }
+    private var latestRelease: ReleaseInfo? = null
+    private var pendingInstallApk: File? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -135,7 +144,18 @@ class ParentControlActivity : AppCompatActivity() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // 4. 修改 PIN 与退出桌面
+        // 4. 修改 PIN、检查更新与退出桌面
+        val (_, curVerName) = UpdateManager.getCurrentVersionInfo(this)
+        binding.tvAppVersion.text = "当前版本：v$curVerName"
+        binding.btnCheckUpdate.setOnClickListener {
+            val cached = latestRelease
+            val (curCode, curName) = UpdateManager.getCurrentVersionInfo(this)
+            if (cached != null && UpdateManager.isNewer(cached, curCode, curName)) {
+                showUpdateAvailableDialog(cached)
+            } else {
+                checkForUpdates(silent = false)
+            }
+        }
         binding.btnChangePin.setOnClickListener { showChangePinDialog() }
         binding.btnOpenSystemSettings.setOnClickListener {
             startActivity(Intent(Settings.ACTION_SETTINGS))
@@ -145,11 +165,19 @@ class ParentControlActivity : AppCompatActivity() {
         }
 
         refreshUi()
+        checkForUpdates(silent = true)
     }
 
     override fun onResume() {
         super.onResume()
         refreshUi()
+        val pending = pendingInstallApk
+        if (pending != null && pending.exists() &&
+            (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls())
+        ) {
+            pendingInstallApk = null
+            UpdateManager.installApk(this, pending)
+        }
     }
 
     @Deprecated("Deprecated in Java")
@@ -335,6 +363,135 @@ class ParentControlActivity : AppCompatActivity() {
         }, prefs.bedtimeStartHour, prefs.bedtimeStartMinute, true).apply {
             setTitle("选择开始禁听时间")
             show()
+        }
+    }
+
+    private fun checkForUpdates(silent: Boolean) {
+        if (!silent) {
+            binding.btnCheckUpdate.isEnabled = false
+            binding.btnCheckUpdate.text = "正在检查更新..."
+        }
+        val (curCode, curName) = UpdateManager.getCurrentVersionInfo(this)
+        thread {
+            val release = UpdateManager.checkLatestRelease()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                binding.btnCheckUpdate.isEnabled = true
+                if (release == null) {
+                    binding.btnCheckUpdate.text = "检查应用更新（国内加速线路）"
+                    if (!silent) {
+                        Toast.makeText(this, "暂时连不上更新服务器，请稍后再试", Toast.LENGTH_LONG).show()
+                    }
+                    return@runOnUiThread
+                }
+                latestRelease = release
+                if (UpdateManager.isNewer(release, curCode, curName)) {
+                    binding.btnCheckUpdate.text = "✨ 发现新版本 v${release.versionName}（点击更新）"
+                    if (!silent) {
+                        showUpdateAvailableDialog(release)
+                    }
+                } else {
+                    binding.btnCheckUpdate.text = "检查应用更新（已是最新 v$curName）"
+                    if (!silent) {
+                        Toast.makeText(
+                            this,
+                            "当前已是最新版本 v$curName（${release.sourceLabel}）",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showUpdateAvailableDialog(release: ReleaseInfo) {
+        val msg = buildString {
+            append("最新版本：v${release.versionName}\n")
+            append("检测线路：${release.sourceLabel}\n")
+            if (release.notes.isNotBlank()) {
+                append("\n更新内容：\n")
+                append(release.notes.take(400))
+            }
+        }
+        AlertDialog.Builder(this)
+            .setTitle("☁️ 发现新版本 v${release.versionName}")
+            .setMessage(msg)
+            .setPositiveButton("立即下载安装") { _, _ ->
+                startDownloadAndInstall(release)
+            }
+            .setNegativeButton("暂不更新", null)
+            .show()
+    }
+
+    private fun startDownloadAndInstall(release: ReleaseInfo) {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(56, 36, 56, 24)
+        }
+        val tvStatus = TextView(this).apply {
+            text = "正在连接国内加速线路..."
+            textSize = 14f
+        }
+        val progressBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            isIndeterminate = true
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = 24 }
+        }
+        container.addView(tvStatus)
+        container.addView(progressBar)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("正在下载 CloudEar v${release.versionName}")
+            .setView(container)
+            .setCancelable(false)
+            .show()
+
+        thread {
+            val result = UpdateManager.downloadApk(this, release) { downloaded, total, mirrorLabel ->
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    val dlMb = downloaded / (1024.0 * 1024.0)
+                    if (total > 0) {
+                        val totalMb = total / (1024.0 * 1024.0)
+                        val pct = ((downloaded * 100) / total).toInt().coerceIn(0, 100)
+                        progressBar.isIndeterminate = false
+                        progressBar.progress = pct
+                        tvStatus.text = String.format(
+                            "线路：%s · %.1f / %.1f MB (%d%%)",
+                            mirrorLabel, dlMb, totalMb, pct
+                        )
+                    } else {
+                        progressBar.isIndeterminate = true
+                        tvStatus.text = String.format("线路：%s · 已下载 %.1f MB", mirrorLabel, dlMb)
+                    }
+                }
+            }
+            runOnUiThread {
+                dialog.dismiss()
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.onSuccess { apkFile ->
+                    val started = UpdateManager.installApk(this, apkFile)
+                    if (!started) {
+                        pendingInstallApk = apkFile
+                        Toast.makeText(
+                            this,
+                            "请允许「安装未知应用」，授权后返回将自动继续安装",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }.onFailure { err ->
+                    AlertDialog.Builder(this)
+                        .setTitle("下载失败")
+                        .setMessage(err.message ?: "请检查网络后重试")
+                        .setPositiveButton("重试") { _, _ -> startDownloadAndInstall(release) }
+                        .setNegativeButton("关闭", null)
+                        .show()
+                }
+            }
         }
     }
 
