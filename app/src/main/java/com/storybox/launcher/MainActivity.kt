@@ -55,7 +55,8 @@ class MainActivity : AppCompatActivity(), StoryPlaybackService.Listener {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.rvAlbums.layoutManager = GridLayoutManager(this, 2)
+        val spanCount = if (resources.configuration.screenWidthDp >= 600) 3 else 2
+        binding.rvAlbums.layoutManager = GridLayoutManager(this, spanCount)
 
         binding.btnParentLock.setOnClickListener {
             Toast.makeText(this, "请爸爸妈妈长按锁图标进入家长设置", Toast.LENGTH_SHORT).show()
@@ -107,14 +108,27 @@ class MainActivity : AppCompatActivity(), StoryPlaybackService.Listener {
     }
 
     private fun ensureStoragePermission() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE),
-                100
-            )
+        val perms = mutableListOf<String>()
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_AUDIO)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                perms.add(Manifest.permission.READ_MEDIA_AUDIO)
+            }
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                perms.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                perms.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            }
+        }
+        if (perms.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, perms.toTypedArray(), 100)
         }
     }
 

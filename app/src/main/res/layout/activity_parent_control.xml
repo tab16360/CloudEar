@@ -117,36 +117,44 @@
                 <Button
                     android:id="@+id/btnLimit30"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
                     android:text="30分"
                     android:textSize="12sp" />
 
                 <Button
                     android:id="@+id/btnLimit60"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginHorizontal="3dp"
+                    android:layout_height="42dp"
+                    android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
                     android:text="60分"
                     android:textSize="12sp" />
 
                 <Button
                     android:id="@+id/btnLimit90"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginHorizontal="3dp"
+                    android:layout_height="42dp"
+                    android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
                     android:text="90分"
                     android:textSize="12sp" />
 
                 <Button
                     android:id="@+id/btnLimit120"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="4dp"
                     android:layout_weight="1"
+                    android:maxLines="1"
+                    android:paddingHorizontal="2dp"
                     android:text="120分"
                     android:textSize="12sp" />
             </LinearLayout>

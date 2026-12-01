@@ -1,254 +1,265 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/cream_bg"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="14dp"
-    android:paddingBottom="24dp">
+    android:fillViewport="true">
 
-    <!-- 顶部栏 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="20dp">
 
+        <!-- 顶部栏 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnPlayerBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_card_white"
+                android:gravity="center"
+                android:text="←"
+                android:textColor="@color/warm_ink"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPlayerAlbum"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="西游记"
+                android:textColor="@color/warm_ink_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPlayerTimerPill"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_pill_warm"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="⏰ 定时"
+                android:textColor="@color/warm_orange_dark"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- 绘本风大圆角封面卡 -->
+        <FrameLayout
+            android:id="@+id/coverCard"
+            android:layout_width="168dp"
+            android:layout_height="168dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_continue_banner"
+            android:elevation="8dp">
+
+            <TextView
+                android:id="@+id/tvCoverEmoji"
+                android:layout_width="106dp"
+                android:layout_height="106dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_circle_white"
+                android:gravity="center"
+                android:text="🐵"
+                android:textSize="52sp" />
+        </FrameLayout>
+
+        <!-- 故事标题 -->
         <TextView
-            android:id="@+id/btnPlayerBack"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_card_white"
+            android:id="@+id/tvPlayerTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:ellipsize="end"
             android:gravity="center"
-            android:text="←"
+            android:maxLines="2"
+            android:paddingHorizontal="8dp"
+            android:text="001 西游记：大闹天宫1"
             android:textColor="@color/warm_ink"
-            android:textSize="22sp"
+            android:textSize="19sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvPlayerAlbum"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="西游记"
-            android:textColor="@color/warm_ink_secondary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvPlayerTimerPill"
-            android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_pill_warm"
-            android:gravity="center"
-            android:paddingHorizontal="12dp"
-            android:text="⏰ 定时"
-            android:textColor="@color/warm_orange_dark"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- 绘本风大圆角封面卡 -->
-    <FrameLayout
-        android:id="@+id/coverCard"
-        android:layout_width="176dp"
-        android:layout_height="176dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/bg_continue_banner"
-        android:elevation="8dp">
-
-        <TextView
-            android:id="@+id/tvCoverEmoji"
-            android:layout_width="112dp"
-            android:layout_height="112dp"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_circle_white"
-            android:gravity="center"
-            android:text="🐵"
-            android:textSize="54sp" />
-    </FrameLayout>
-
-    <!-- 故事标题 -->
-    <TextView
-        android:id="@+id/tvPlayerTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="2"
-        android:text="001 西游记：大闹天宫1"
-        android:textColor="@color/warm_ink"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tvPlayerIndex"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="第 1 集 / 共 146 集"
-        android:textColor="@color/warm_ink_secondary"
-        android:textSize="13sp" />
-
-    <!-- 进度条 -->
-    <SeekBar
-        android:id="@+id/seekBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:progressTint="@color/warm_orange"
-        android:thumbTint="@color/warm_orange_dark" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingHorizontal="6dp">
-
-        <TextView
-            android:id="@+id/tvCurrentTime"
+            android:id="@+id/tvPlayerIndex"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="00:00"
+            android:layout_marginTop="4dp"
+            android:text="第 1 集 / 共 146 集"
             android:textColor="@color/warm_ink_secondary"
             android:textSize="13sp" />
+
+        <!-- 进度条 -->
+        <SeekBar
+            android:id="@+id/seekBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:progressTint="@color/warm_orange"
+            android:thumbTint="@color/warm_orange_dark" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="6dp">
+
+            <TextView
+                android:id="@+id/tvCurrentTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="00:00"
+                android:textColor="@color/warm_ink_secondary"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/tvTotalTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="08:57"
+                android:textColor="@color/warm_ink_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- 主控制按钮栏（兼容 320dp 极窄屏与超大字体） -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnPrev"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_card_white"
+                android:gravity="center"
+                android:text="◁◁"
+                android:textColor="@color/warm_ink"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnRewind15"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_card_white"
+                android:gravity="center"
+                android:text="-15s"
+                android:textColor="@color/warm_ink"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnPlayPause"
+                android:layout_width="70dp"
+                android:layout_height="70dp"
+                android:layout_marginHorizontal="10dp"
+                android:background="@drawable/bg_circle_orange"
+                android:elevation="6dp"
+                android:gravity="center"
+                android:text="❚❚"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnForward15"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_card_white"
+                android:gravity="center"
+                android:text="+15s"
+                android:textColor="@color/warm_ink"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnNext"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_card_white"
+                android:gravity="center"
+                android:text="▷▷"
+                android:textColor="@color/warm_ink"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:minHeight="14dp"
             android:layout_weight="1" />
 
-        <TextView
-            android:id="@+id/tvTotalTime"
-            android:layout_width="wrap_content"
+        <!-- 底部功能胶囊：睡眠定时 / 连播模式 / 倍速 -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="08:57"
-            android:textColor="@color/warm_ink_secondary"
-            android:textSize="13sp" />
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnSleepTimer"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card_white"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="⏰ 定时关闭"
+                android:textColor="@color/warm_ink"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnLoopMode"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card_white"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="🔁 自动连播"
+                android:textColor="@color/warm_ink"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnSpeed"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card_white"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="⚡ 1.0x"
+                android:textColor="@color/warm_ink"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
     </LinearLayout>
-
-    <!-- 主控制按钮栏 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="18dp"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/btnPrev"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:background="@drawable/bg_card_white"
-            android:gravity="center"
-            android:text="◁◁"
-            android:textColor="@color/warm_ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btnRewind15"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_card_white"
-            android:gravity="center"
-            android:text="-15s"
-            android:textColor="@color/warm_ink"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btnPlayPause"
-            android:layout_width="74dp"
-            android:layout_height="74dp"
-            android:layout_marginHorizontal="14dp"
-            android:background="@drawable/bg_circle_orange"
-            android:elevation="6dp"
-            android:gravity="center"
-            android:text="❚❚"
-            android:textColor="#FFFFFF"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btnForward15"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_card_white"
-            android:gravity="center"
-            android:text="+15s"
-            android:textColor="@color/warm_ink"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btnNext"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:background="@drawable/bg_card_white"
-            android:gravity="center"
-            android:text="▷▷"
-            android:textColor="@color/warm_ink"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <View
-        android:layout_width="1dp"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
-    <!-- 底部功能胶囊：睡眠定时 / 连播模式 / 倍速 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/btnSleepTimer"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card_white"
-            android:gravity="center"
-            android:text="⏰ 定时关闭"
-            android:textColor="@color/warm_ink"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btnLoopMode"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginHorizontal="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card_white"
-            android:gravity="center"
-            android:text="🔁 自动连播"
-            android:textColor="@color/warm_ink"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/btnSpeed"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_card_white"
-            android:gravity="center"
-            android:text="⚡ 1.0x"
-            android:textColor="@color/warm_ink"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-</LinearLayout>
+</ScrollView>
