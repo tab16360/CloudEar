@@ -27,11 +27,14 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:text="登录百度网盘"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="百度网盘"
             android:textColor="@color/warm_ink"
-            android:textSize="17sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <Button
@@ -40,6 +43,8 @@
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:layout_marginEnd="6dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
             android:text="手动导入"
             android:textSize="11sp" />
 
@@ -47,6 +52,8 @@
             android:id="@+id/btnBaiduExtract"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
             android:text="完成导入"
             android:textSize="12sp" />
     </LinearLayout>

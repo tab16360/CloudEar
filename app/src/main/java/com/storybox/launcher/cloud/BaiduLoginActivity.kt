@@ -45,9 +45,14 @@ class BaiduLoginActivity : AppCompatActivity() {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            setSupportZoom(true)
+            builtInZoomControls = true
+            displayZoomControls = false
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             userAgentString =
-                "Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+                "Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
         }
         binding.webViewBaidu.webChromeClient = WebChromeClient()
         binding.webViewBaidu.webViewClient = object : WebViewClient() {
@@ -59,7 +64,10 @@ class BaiduLoginActivity : AppCompatActivity() {
                 }
             }
         }
-        binding.webViewBaidu.loadUrl("https://pan.baidu.com/")
+        // 直达百度移动端纯净登录页（避免落地宣传页找不到登录框）
+        binding.webViewBaidu.loadUrl(
+            "https://wappass.baidu.com/passport/?login&tpl=netdisk&u=https%3A%2F%2Fpan.baidu.com%2Fdisk%2Fmain"
+        )
     }
 
     private fun collectBaiduCookies(): String {
