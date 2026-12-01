@@ -88,10 +88,11 @@ class ParentControlActivity : AppCompatActivity() {
             prefs.dailyLimitEnabled = isChecked
             refreshUi()
         }
-        binding.btnLimit30.setOnClickListener { prefs.dailyLimitMinutes = 30; prefs.dailyLimitEnabled = true; refreshUi() }
-        binding.btnLimit60.setOnClickListener { prefs.dailyLimitMinutes = 60; prefs.dailyLimitEnabled = true; refreshUi() }
-        binding.btnLimit90.setOnClickListener { prefs.dailyLimitMinutes = 90; prefs.dailyLimitEnabled = true; refreshUi() }
-        binding.btnLimit120.setOnClickListener { prefs.dailyLimitMinutes = 120; prefs.dailyLimitEnabled = true; refreshUi() }
+        binding.btnLimit30.setOnClickListener { applyDailyLimit(30) }
+        binding.btnLimit60.setOnClickListener { applyDailyLimit(60) }
+        binding.btnLimit90.setOnClickListener { applyDailyLimit(90) }
+        binding.btnLimit120.setOnClickListener { applyDailyLimit(120) }
+        binding.btnLimitCustom.setOnClickListener { showCustomLimitDialog() }
 
         binding.btnBonus15.setOnClickListener {
             prefs.todayBonusMinutes += 15
@@ -268,8 +269,10 @@ class ParentControlActivity : AppCompatActivity() {
             binding.tvUsageSummary.text = "今日已听 $usedMin 分钟 · 当前不限时长"
         } else {
             val remMin = ((prefs.getRemainingSecondsToday() + 59) / 60).toInt()
+            val totalLimit = prefs.dailyLimitMinutes + prefs.todayBonusMinutes
+            val bonusTag = if (prefs.todayBonusMinutes > 0) "（含加时 ${prefs.todayBonusMinutes}）" else ""
             binding.tvUsageSummary.text =
-                "今日已听 $usedMin 分钟 · 限额 ${prefs.dailyLimitMinutes + prefs.todayBonusMinutes} 分钟 · 剩余 $remMin 分钟"
+                "今日已听 $usedMin 分钟 · 限额 $totalLimit 分钟$bonusTag · 剩余 $remMin 分钟"
         }
         binding.switchDailyLimit.isChecked = prefs.dailyLimitEnabled
 
@@ -283,6 +286,37 @@ class ParentControlActivity : AppCompatActivity() {
         binding.switchMaxVolume.isChecked = prefs.maxVolumeEnabled
         binding.seekMaxVolume.progress = (prefs.maxVolumePercent - 30).coerceIn(0, 70)
         binding.tvMaxVolumeLabel.text = "最高音量限制：${prefs.maxVolumePercent}%"
+    }
+
+    private fun applyDailyLimit(minutes: Int) {
+        prefs.dailyLimitMinutes = minutes
+        prefs.todayBonusMinutes = 0
+        prefs.dailyLimitEnabled = true
+        refreshUi()
+        Toast.makeText(this, "每日时长已设为 $minutes 分钟", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showCustomLimitDialog() {
+        val input = EditText(this).apply {
+            hint = "请输入分钟数（1 - 600）"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setText(prefs.dailyLimitMinutes.toString())
+            setSelection(text.length)
+            setPadding(48, 32, 48, 32)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("自定义每日时长（分钟）")
+            .setView(input)
+            .setPositiveButton("确定") { _, _ ->
+                val mins = input.text.toString().trim().toIntOrNull()
+                if (mins != null && mins in 1..600) {
+                    applyDailyLimit(mins)
+                } else {
+                    Toast.makeText(this, "请输入 1 到 600 之间的数字", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     private fun pickBedtimeRange() {
