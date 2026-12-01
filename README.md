@@ -8,7 +8,7 @@
     <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" /></a>
     <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-1.9-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 1.9" /></a>
     <a href="https://developer.android.com/media/media3"><img src="https://img.shields.io/badge/Media3-ExoPlayer%201.2-FF8A4C" alt="Media3" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="GPL-3.0 License" /></a>
   </p>
 </div>
 
@@ -148,4 +148,4 @@ adb shell dumpsys deviceidle whitelist +com.storybox.launcher
 
 ## 📄 开源协议
 
-本项目基于 [MIT License](LICENSE) 开源。
+本项目基于 [GNU GPL-3.0](LICENSE) 开源协议发布。任何基于本项目的修改或衍生分发，均须同样以 GPL-3.0 协议开源。
