@@ -1,7 +1,12 @@
 package com.storybox.launcher
 
+import android.app.ActivityManager
 import android.app.TimePickerDialog
+import android.app.role.RoleManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
@@ -15,6 +20,10 @@ import com.storybox.launcher.databinding.ActivityParentControlBinding
 
 class ParentControlActivity : AppCompatActivity() {
 
+    companion object {
+        private const val REQ_ROLE_HOME = 201
+    }
+
     private lateinit var binding: ActivityParentControlBinding
     private val prefs by lazy { StoryBoxApp.instance.prefs }
 
@@ -24,6 +33,52 @@ class ParentControlActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnParentBack.setOnClickListener { finish() }
+        binding.btnSetDefaultHome.setOnClickListener {
+            if (isDefaultHomeApp()) {
+                openHomeSettings()
+            } else {
+                requestDefaultHomeApp()
+            }
+        }
+        binding.btnToggleScreenPin.setOnClickListener {
+            if (isScreenPinned()) {
+                try {
+                    stopLockTask()
+                    Toast.makeText(this, "已解除屏幕固定", Toast.LENGTH_SHORT).show()
+                } catch (_: Exception) {
+                    Toast.makeText(this, "请使用系统手势/按键解除屏幕固定", Toast.LENGTH_SHORT).show()
+                }
+                binding.root.postDelayed({ refreshUi() }, 300)
+            } else if (!isSystemAppPinningEnabled()) {
+                AlertDialog.Builder(this)
+                    .setTitle("需要先开启系统「应用固定」")
+                    .setMessage(
+                        "当前手机尚未打开系统的「应用固定 / 屏幕固定」开关。\n\n" +
+                            "请点击「去开启」→ 在安全设置中打开「应用固定」（建议同时勾选「取消固定前要求验证密码」），返回后再点一次即可固定！"
+                    )
+                    .setPositiveButton("去开启") { _, _ ->
+                        try {
+                            startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+                        } catch (_: Exception) {
+                            startActivity(Intent(Settings.ACTION_SETTINGS))
+                        }
+                    }
+                    .setNeutralButton("直接尝试固定") { _, _ ->
+                        launchMainAndPin()
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+            } else {
+                launchMainAndPin()
+            }
+        }
+        binding.tvPinHint.setOnClickListener {
+            try {
+                startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+            } catch (_: Exception) {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            }
+        }
         binding.btnManageCloudSources.setOnClickListener {
             startActivity(Intent(this, CloudSourcesActivity::class.java))
         }
@@ -85,20 +140,129 @@ class ParentControlActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_SETTINGS))
         }
         binding.btnExitToHuaweiHome.setOnClickListener {
-            // 优先打开华为原生桌面，若无则跳默认桌面设置
-            val huaweiHome = packageManager.getLaunchIntentForPackage("com.huawei.android.launcher")
-            try {
-                startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
-                Toast.makeText(this, "在这里可将默认桌面切回华为桌面", Toast.LENGTH_LONG).show()
-            } catch (_: Exception) {
-                if (huaweiHome != null) startActivity(huaweiHome)
-            }
+            openHomeSettings()
         }
 
         refreshUi()
     }
 
+    override fun onResume() {
+        super.onResume()
+        refreshUi()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_ROLE_HOME) {
+            refreshUi()
+            if (isDefaultHomeApp()) {
+                Toast.makeText(this, "已将小云朵设为默认儿童桌面", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun isDefaultHomeApp(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                return roleManager.isRoleHeld(RoleManager.ROLE_HOME)
+            }
+        }
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val res = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        return res?.activityInfo?.packageName == packageName
+    }
+
+    private fun requestDefaultHomeApp() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager != null &&
+                roleManager.isRoleAvailable(RoleManager.ROLE_HOME) &&
+                !roleManager.isRoleHeld(RoleManager.ROLE_HOME)
+            ) {
+                try {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(
+                        roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME),
+                        REQ_ROLE_HOME
+                    )
+                    return
+                } catch (_: Exception) {
+                }
+            }
+        }
+        openHomeSettings()
+    }
+
+    private fun openHomeSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+            Toast.makeText(this, "在默认主屏幕应用中选择即可切换桌面", Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
+
+    private fun launchMainAndPin() {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(MainActivity.EXTRA_REQUEST_PIN, true)
+        }
+        startActivity(intent)
+        finish()
+    }
+
+    private fun isSystemAppPinningEnabled(): Boolean {
+        val sysVal = try {
+            Settings.System.getInt(contentResolver, "lock_to_app_enabled", 0)
+        } catch (_: Exception) {
+            0
+        }
+        if (sysVal == 1) return true
+        val secVal = try {
+            Settings.Secure.getInt(contentResolver, "lock_to_app_enabled", 0)
+        } catch (_: Exception) {
+            0
+        }
+        return secVal == 1
+    }
+
+    private fun isScreenPinned(): Boolean {
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+        } else {
+            @Suppress("DEPRECATION")
+            am.isInLockTaskMode
+        }
+    }
+
     private fun refreshUi() {
+        val isHome = isDefaultHomeApp()
+        val isPinned = isScreenPinned()
+        val homeLine = if (isHome) {
+            "✅ 默认桌面：已设为默认桌面（上滑不退出）"
+        } else {
+            "⚠️ 默认桌面：尚未设为默认桌面（上滑会返回原桌面）"
+        }
+        val pinLine = if (isPinned) {
+            "✅ 屏幕固定：已固定（已锁住上滑/多任务/下拉栏）"
+        } else {
+            "○ 屏幕固定：未开启（可锁住上滑和多任务）"
+        }
+        binding.tvLockStatus.text = "$homeLine\n$pinLine"
+        binding.btnSetDefaultHome.text = if (isHome) {
+            "已设为默认桌面（点击切换）"
+        } else {
+            "设为默认儿童桌面"
+        }
+        binding.btnToggleScreenPin.text = if (isPinned) {
+            "解除屏幕固定"
+        } else {
+            "开启屏幕固定（防上滑）"
+        }
+
         val usedMin = (prefs.todayUsedSeconds / 60).toInt()
         if (!prefs.dailyLimitEnabled) {
             binding.tvUsageSummary.text = "今日已听 $usedMin 分钟 · 当前不限时长"

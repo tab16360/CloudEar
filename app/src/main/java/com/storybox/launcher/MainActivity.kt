@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -30,11 +31,16 @@ import java.util.Calendar
 
 class MainActivity : AppCompatActivity(), StoryPlaybackService.Listener {
 
+    companion object {
+        const val EXTRA_REQUEST_PIN = "extra_request_pin"
+    }
+
     private lateinit var binding: ActivityMainBinding
     private val prefs by lazy { StoryBoxApp.instance.prefs }
     private var albums: List<StoryAlbum> = emptyList()
     private var playbackService: StoryPlaybackService? = null
     private var bound = false
+    private var pendingPinRequest = false
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
@@ -85,12 +91,46 @@ class MainActivity : AppCompatActivity(), StoryPlaybackService.Listener {
         val intent = Intent(this, StoryPlaybackService::class.java)
         startService(intent)
         bindService(intent, connection, Context.BIND_AUTO_CREATE)
+
+        // Android 13-17 预测性返回手势适配：儿童桌面首页屏蔽返回键，避免误退出
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // 留在儿童首页
+            }
+        })
+
+        if (getIntent()?.getBooleanExtra(EXTRA_REQUEST_PIN, false) == true) {
+            pendingPinRequest = true
+            getIntent()?.removeExtra(EXTRA_REQUEST_PIN)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent?.getBooleanExtra(EXTRA_REQUEST_PIN, false) == true) {
+            pendingPinRequest = true
+            intent.removeExtra(EXTRA_REQUEST_PIN)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         loadAlbums()
         refreshUi()
+        if (pendingPinRequest) {
+            pendingPinRequest = false
+            binding.root.post {
+                try {
+                    startLockTask()
+                } catch (_: Exception) {
+                    Toast.makeText(
+                        this,
+                        "请在系统设置 → 安全 中开启「应用固定 / 屏幕固定」",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -100,11 +140,6 @@ class MainActivity : AppCompatActivity(), StoryPlaybackService.Listener {
             bound = false
         }
         super.onDestroy()
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        // 儿童桌面首页屏蔽返回键，避免误退出
     }
 
     private fun ensureStoragePermission() {

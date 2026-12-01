@@ -39,7 +39,61 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- 0. 网盘故事源入口 -->
+        <!-- 0. 防误退锁机（默认桌面 + 屏幕固定） -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_card_white"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🛡️ 儿童防误退锁机"
+                android:textColor="@color/warm_ink"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvLockStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="2dp"
+                android:text="正在检测锁定状态..."
+                android:textColor="@color/warm_ink_secondary"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnSetDefaultHome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:minHeight="46dp"
+                android:text="设为默认儿童桌面" />
+
+            <Button
+                android:id="@+id/btnToggleScreenPin"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="46dp"
+                android:text="开启屏幕固定（防上滑）" />
+
+            <TextView
+                android:id="@+id/tvPinHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="提示：若点击「屏幕固定」无弹窗，请先到系统设置 → 安全中开启「应用固定 / 屏幕固定」并勾选取消固定需验证密码。"
+                android:textColor="@color/warm_ink_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 0b. 网盘故事源入口 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -316,7 +370,7 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="8dp"
                 android:backgroundTint="#E85D75"
-                android:text="退出儿童桌面（打开华为原生桌面）"
+                android:text="切换回系统默认桌面"
                 android:textColor="#FFFFFF" />
         </LinearLayout>
 
