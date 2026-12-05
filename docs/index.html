@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudEar — Open-Source Kids' Audio Story Player for Old Android Phones</title>
+  <meta name="description" content="Turn any old Android phone into a warm, ad-free, picture-book kids' audio story player with local MP3s, cloud drives, screen pinning, and parental controls." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <style>
+    :root {
+      --bg: #FFFBF2;
+      --bg-soft: #FFF5E4;
+      --card: #FFFFFF;
+      --ink: #3B2F2F;
+      --ink-muted: #766660;
+      --accent: #FF8B5E;
+      --accent-dark: #EA6D3E;
+      --mint: #56C596;
+      --mint-soft: #E8F8F0;
+      --yellow-soft: #FFF3CC;
+      --lavender-soft: #F1EEFF;
+      --pink-soft: #FFEAF0;
+      --border: rgba(59, 47, 47, 0.08);
+      --shadow: 0 14px 36px rgba(102, 74, 52, 0.08);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 251, 242, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(86, 197, 150, 0.28);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .nav-links a:hover { color: var(--accent-dark); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lang-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(59, 47, 47, 0.1);
+    }
+    .gh-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .gh-pill:hover { transform: translateY(-1px); opacity: 0.92; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 56px;
+      position: relative;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--mint-soft);
+      color: #267856;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .hero h1 span { color: var(--accent-dark); }
+    .hero-desc {
+      font-size: 1.08rem;
+      color: var(--ink-muted);
+      margin-bottom: 28px;
+      max-width: 560px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #FF9966, #FF7B54);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(255, 123, 84, 0.32);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(255, 123, 84, 0.38); }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--border);
+      box-shadow: 0 6px 18px rgba(59, 47, 47, 0.05);
+    }
+    .btn-secondary:hover { transform: translateY(-2px); border-color: rgba(255, 139, 94, 0.45); }
+    .hero-meta {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Phone Mockup */
+    .phone-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .phone-glow {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 184, 128, 0.45), rgba(86, 197, 150, 0.18) 55%, transparent 72%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      filter: blur(18px);
+      z-index: 0;
+    }
+    .phone-frame {
+      position: relative;
+      z-index: 1;
+      width: 286px;
+      padding: 12px;
+      border-radius: 38px;
+      background: #2C2626;
+      box-shadow: 0 28px 60px rgba(59, 47, 47, 0.22);
+    }
+    .phone-frame img {
+      width: 100%;
+      display: block;
+      border-radius: 28px;
+    }
+    .float-badge {
+      position: absolute;
+      z-index: 2;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-top { top: 28px; right: -8px; }
+    .badge-bottom { bottom: 34px; left: -12px; }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 40px;
+    }
+    .section-head h2 {
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .section-head p {
+      color: var(--ink-muted);
+      font-size: 1.02rem;
+    }
+
+    /* Story Banner */
+    .story-box {
+      background: linear-gradient(135deg, #FFF3E0, #F2FBF6);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 34px 36px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .story-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(59, 47, 47, 0.08);
+    }
+    .story-icon img { width: 52px; height: 52px; border-radius: 14px; }
+    .story-box h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .story-box p { color: var(--ink-muted); font-size: 0.98rem; }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .card-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      margin-bottom: 16px;
+    }
+    .ico-peach { background: #FFEDE4; }
+    .ico-mint { background: var(--mint-soft); }
+    .ico-yellow { background: var(--yellow-soft); }
+    .ico-lavender { background: var(--lavender-soft); }
+    .ico-pink { background: var(--pink-soft); }
+    .ico-sky { background: #E6F4FF; }
+    .card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .card p { font-size: 0.93rem; color: var(--ink-muted); }
+
+    /* Screenshots */
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+    .shot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
+    }
+    .shot-card:hover { transform: translateY(-4px); }
+    .shot-card img {
+      width: 100%;
+      border-radius: 14px;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .shot-card span {
+      display: block;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+      padding-bottom: 4px;
+    }
+
+    /* Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    /* Changelog */
+    .changelog-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+    .release-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 14px;
+      align-items: baseline;
+    }
+    .ver-tag {
+      display: inline-block;
+      text-align: center;
+      background: var(--bg-soft);
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .release-row p { color: var(--ink-muted); font-size: 0.94rem; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      margin-top: 24px;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      font-weight: 600;
+    }
+    .footer-links a:hover { color: var(--accent-dark); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 20, 20, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-height: 88vh;
+      max-width: 92vw;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; text-align: center; }
+      .hero-desc { margin-left: auto; margin-right: auto; }
+      .cta-row, .hero-meta { justify-content: center; }
+      .features-grid, .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .shots-grid { grid-template-columns: repeat(3, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 640px) {
+      .features-grid, .steps-grid { grid-template-columns: 1fr; }
+      .shots-grid { grid-template-columns: repeat(2, 1fr); }
+      .story-box { grid-template-columns: 1fr; text-align: center; padding: 26px 22px; }
+      .story-icon { margin: 0 auto; }
+      .release-row { grid-template-columns: 1fr; gap: 6px; }
+      .badge-top, .badge-bottom { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="assets/logo.png" alt="CloudEar Logo" />
+        <span data-i18n="brand">CloudEar</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#screenshots" data-i18n="nav_screenshots">Screenshots</a>
+        <a href="#quickstart" data-i18n="nav_quickstart">Quick Start</a>
+        <a href="#changelog" data-i18n="nav_changelog">Changelog</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+          <button class="lang-btn" id="btn-zh" onclick="setLang('zh')">中文</button>
+        </div>
+        <a class="gh-pill" href="https://github.com/tab16360/CloudEar" target="_blank" rel="noopener">
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow" data-i18n="hero_eyebrow">Open Source · GPL-3.0 · Android 8.0 – 17</div>
+          <h1 data-i18n-html="hero_title">Turn Any Old Android Phone into a <span>Warm Kids' Story Player</span></h1>
+          <p class="hero-desc" data-i18n="hero_desc">
+            A cozy, ad-free picture-book launcher &amp; audio player built for bedtime stories. Play local MP3s or mount cloud folders, lock out distractions with one tap, and protect little ears with smart time &amp; volume limits.
+          </p>
+          <div class="cta-row">
+            <a id="dl-primary" class="btn btn-primary" href="https://github.com/tab16360/CloudEar/releases/latest" target="_blank" rel="noopener">
+              <span data-i18n="cta_download">Download APK</span>
+              <span id="ver-badge">v1.2.5</span>
+            </a>
+            <a id="dl-mirror" class="btn btn-secondary" href="https://gh-proxy.com/https://github.com/tab16360/CloudEar/releases/download/v1.2.5/CloudEar-v1.2.5.apk" target="_blank" rel="noopener" data-i18n="cta_mirror">
+              CN Mirror APK
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/tab16360/CloudEar" target="_blank" rel="noopener" data-i18n="cta_github">
+              Source Code
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span data-i18n="meta_free">✓ 100% Free &amp; Open Source</span>
+            <span data-i18n="meta_noads">✓ Zero Ads &amp; Zero Tracking</span>
+            <span data-i18n="meta_pin">✓ Default PIN: 1234</span>
+          </div>
+        </div>
+
+        <div class="phone-wrap">
+          <div class="phone-glow"></div>
+          <div class="float-badge badge-top" data-i18n="badge_top">🌙 Bedtime Auto-Next</div>
+          <div class="phone-frame">
+            <img src="screenshots/01_home.png" alt="CloudEar Home Screen" />
+          </div>
+          <div class="float-badge badge-bottom" data-i18n="badge_bottom">🛡️ Kids Anti-Exit Lock</div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-top: 12px;">
+      <div class="container">
+        <div class="story-box">
+          <div class="story-icon">
+            <img src="assets/logo.png" alt="CloudEar" />
+          </div>
+          <div>
+            <h3 data-i18n="story_title">Why We Built CloudEar</h3>
+            <p data-i18n="story_body">
+              We used to play 20-minute bedtime stories on an old Huawei P9—until our kid kept accidentally tapping short-video apps, browsers, and ad popups, while cloud drive apps shuffled episodes or stopped playing when the screen turned off. Cold kiosk tools weren't kid-friendly either, so we built CloudEar: a warm picture-book story box that gives old Android phones a second life.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="feat_heading">Designed for Little Ears &amp; Peace of Mind</h2>
+          <p data-i18n="feat_sub">Everything a dedicated kids' audio player needs, without buying extra hardware.</p>
+        </div>
+        <div class="features-grid">
+          <div class="card">
+            <div class="card-ico ico-peach">🛡️</div>
+            <h3 data-i18n="f1_t">Anti-Exit Kids Lock</h3>
+            <p data-i18n="f1_d">One-tap Default Home Launcher plus Android native Screen Pinning blocks swipe-up, Recents, and notification shade—while keeping normal power-button screen lock.</p>
+          </div>
+          <div class="card">
+            <div class="card-ico ico-mint">☁️</div>
+            <h3 data-i18n="f2_t">Cloud Drives + Offline Cache</h3>
+            <p data-i18n="f2_d">Play local MP3 folders or mount cloud albums from Quark Drive, Baidu Netdisk, and WebDAV (AList / NAS / Nutstore) with Media3 ExoPlayer &amp; 512MB disk cache.</p>
+          </div>
+          <div class="card">
+            <div class="card-ico ico-yellow">⏳</div>
+            <h3 data-i18n="f3_t">Smart Time &amp; Bedtime Limits</h3>
+            <p data-i18n="f3_d">Set daily listening limits (presets or custom 1–600 min), temporary bonus time, and overnight bedtime quiet hours with a gentle rest screen.</p>
+          </div>
+          <div class="card">
+            <div class="card-ico ico-lavender">🔊</div>
+            <h3 data-i18n="f4_t">Ear-Safe Volume Cap</h3>
+            <p data-i18n="f4_d">Enforce a maximum media volume cap (30%–100%) in real time so kids can't accidentally blast the speaker near their ears.</p>
+          </div>
+          <div class="card">
+            <div class="card-ico ico-pink">🎵</div>
+            <h3 data-i18n="f5_t">True Story Playback</h3>
+            <p data-i18n="f5_d">Natural numeric episode ordering, exact resume per track, continuous screen-off auto-next, sleep timer, and 0.8x–1.5x speed control.</p>
+          </div>
+          <div class="card">
+            <div class="card-ico ico-sky">⬆️</div>
+            <h3 data-i18n="f6_t">In-App Multi-Mirror Updates</h3>
+            <p data-i18n="f6_d">Silent update checks inside Parent Control with automatic CDN &amp; CN mirror fallback plus SHA-256 verification—no VPN needed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="shot_heading">Warm Picture-Book Interface</h2>
+          <p data-i18n="shot_sub">Click any screenshot to inspect in full size.</p>
+        </div>
+        <div class="shots-grid">
+          <div class="shot-card" onclick="openLightbox('screenshots/01_home.png')">
+            <img src="screenshots/01_home.png" alt="Kids Home Screen" loading="lazy" />
+            <span data-i18n="s1">Kids Home</span>
+          </div>
+          <div class="shot-card" onclick="openLightbox('screenshots/02_album.png')">
+            <img src="screenshots/02_album.png" alt="Album Episodes" loading="lazy" />
+            <span data-i18n="s2">Episode List</span>
+          </div>
+          <div class="shot-card" onclick="openLightbox('screenshots/03_player.png')">
+            <img src="screenshots/03_player.png" alt="Story Player" loading="lazy" />
+            <span data-i18n="s3">Story Player</span>
+          </div>
+          <div class="shot-card" onclick="openLightbox('screenshots/04_parent_control.png')">
+            <img src="screenshots/04_parent_control.png" alt="Parent Control" loading="lazy" />
+            <span data-i18n="s4">Parent Control</span>
+          </div>
+          <div class="shot-card" onclick="openLightbox('screenshots/05_cloud_sources.png')">
+            <img src="screenshots/05_cloud_sources.png" alt="Cloud Sources" loading="lazy" />
+            <span data-i18n="s5">Cloud Drives</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="qs_heading">Up and Running in 3 Minutes</h2>
+          <p data-i18n="qs_sub">Works on any Android 8.0 – 17 phone or tablet—no root or ADB required.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="card">
+            <div class="step-num">1</div>
+            <h3 data-i18n="st1_t">Install &amp; Unlock Parent Control</h3>
+            <p data-i18n="st1_d">Install the APK, open CloudEar, and long-press the top-right 🔒 icon. Default PIN is 1234 (you can change it right away).</p>
+          </div>
+          <div class="card">
+            <div class="step-num">2</div>
+            <h3 data-i18n="st2_t">Add Local or Cloud Stories</h3>
+            <p data-i18n="st2_d">Copy audio folders into /Music/Stories/, or open Cloud Sources to sign in to Quark / Baidu / WebDAV and mount any folder to the home screen.</p>
+          </div>
+          <div class="card">
+            <div class="step-num">3</div>
+            <h3 data-i18n="st3_t">Enable Kids Lock &amp; Hand It Over</h3>
+            <p data-i18n="st3_d">Tap "Set as Default Launcher" or "Enable Screen Pinning" at the top of Parent Control, set daily time &amp; volume caps, and enjoy peaceful bedtime stories.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="cl_heading">Recent Releases</h2>
+          <p data-i18n="cl_sub">Actively maintained based on real-world parent feedback.</p>
+        </div>
+        <div class="changelog-list">
+          <div class="release-row">
+            <span class="ver-tag">v1.2.5</span>
+            <p data-i18n="cl_125">In-app auto-update inside Parent Control with jsDelivr / CN mirror fallback and SHA-256 verification.</p>
+          </div>
+          <div class="release-row">
+            <span class="ver-tag">v1.2.4</span>
+            <p data-i18n="cl_124">Fixed daily limit reset after granting bonus minutes; added custom daily duration input (1–600 min).</p>
+          </div>
+          <div class="release-row">
+            <span class="ver-tag">v1.2.3</span>
+            <p data-i18n="cl_123">Added one-tap Default Launcher &amp; Screen Pinning lock card, plus Android 13–17 predictive back support.</p>
+          </div>
+          <div class="release-row">
+            <span class="ver-tag">v1.2.2</span>
+            <p data-i18n="cl_122">Fixed Baidu mobile login redirect and Quark desktop UA login so both sign in cleanly inside the app.</p>
+          </div>
+          <div class="release-row">
+            <span class="ver-tag">v1.2.1</span>
+            <p data-i18n="cl_121">Android 13/14 media audio permissions, tablet 3-column grid, and small-screen / large-font layout polish.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div data-i18n="footer_copy">CloudEar · Released under GNU GPL-3.0 License</div>
+      <div class="footer-links">
+        <a href="https://github.com/tab16360/CloudEar" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/tab16360/CloudEar/releases" target="_blank" rel="noopener" data-i18n="footer_releases">Releases</a>
+        <a href="https://github.com/tab16360/CloudEar/issues" target="_blank" rel="noopener" data-i18n="footer_issues">Issues</a>
+        <a href="https://github.com/tab16360/CloudEar/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="Preview" />
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        brand: "CloudEar",
+        nav_features: "Features",
+        nav_screenshots: "Screenshots",
+        nav_quickstart: "Quick Start",
+        nav_changelog: "Changelog",
+        hero_eyebrow: "Open Source · GPL-3.0 · Android 8.0 – 17",
+        hero_title: "Turn Any Old Android Phone into a <span>Warm Kids' Story Player</span>",
+        hero_desc: "A cozy, ad-free picture-book launcher & audio player built for bedtime stories. Play local MP3s or mount cloud folders, lock out distractions with one tap, and protect little ears with smart time & volume limits.",
+        cta_download: "Download APK",
+        cta_mirror: "CN Mirror APK",
+        cta_github: "Source Code",
+        meta_free: "✓ 100% Free & Open Source",
+        meta_noads: "✓ Zero Ads & Zero Tracking",
+        meta_pin: "✓ Default PIN: 1234",
+        badge_top: "🌙 Bedtime Auto-Next",
+        badge_bottom: "🛡️ Kids Anti-Exit Lock",
+        story_title: "Why We Built CloudEar",
+        story_body: "We used to play 20-minute bedtime stories on an old Huawei P9—until our kid kept accidentally tapping short-video apps, browsers, and ad popups, while cloud drive apps shuffled episodes or stopped playing when the screen turned off. Cold kiosk tools weren't kid-friendly either, so we built CloudEar: a warm picture-book story box that gives old Android phones a second life.",
+        feat_heading: "Designed for Little Ears & Peace of Mind",
+        feat_sub: "Everything a dedicated kids' audio player needs, without buying extra hardware.",
+        f1_t: "Anti-Exit Kids Lock",
+        f1_d: "One-tap Default Home Launcher plus Android native Screen Pinning blocks swipe-up, Recents, and notification shade—while keeping normal power-button screen lock.",
+        f2_t: "Cloud Drives + Offline Cache",
+        f2_d: "Play local MP3 folders or mount cloud albums from Quark Drive, Baidu Netdisk, and WebDAV (AList / NAS / Nutstore) with Media3 ExoPlayer & 512MB disk cache.",
+        f3_t: "Smart Time & Bedtime Limits",
+        f3_d: "Set daily listening limits (presets or custom 1–600 min), temporary bonus time, and overnight bedtime quiet hours with a gentle rest screen.",
+        f4_t: "Ear-Safe Volume Cap",
+        f4_d: "Enforce a maximum media volume cap (30%–100%) in real time so kids can't accidentally blast the speaker near their ears.",
+        f5_t: "True Story Playback",
+        f5_d: "Natural numeric episode ordering, exact resume per track, continuous screen-off auto-next, sleep timer, and 0.8x–1.5x speed control.",
+        f6_t: "In-App Multi-Mirror Updates",
+        f6_d: "Silent update checks inside Parent Control with automatic CDN & CN mirror fallback plus SHA-256 verification—no VPN needed.",
+        shot_heading: "Warm Picture-Book Interface",
+        shot_sub: "Click any screenshot to inspect in full size.",
+        s1: "Kids Home",
+        s2: "Episode List",
+        s3: "Story Player",
+        s4: "Parent Control",
+        s5: "Cloud Drives",
+        qs_heading: "Up and Running in 3 Minutes",
+        qs_sub: "Works on any Android 8.0 – 17 phone or tablet—no root or ADB required.",
+        st1_t: "Install & Unlock Parent Control",
+        st1_d: "Install the APK, open CloudEar, and long-press the top-right 🔒 icon. Default PIN is 1234 (you can change it right away).",
+        st2_t: "Add Local or Cloud Stories",
+        st2_d: "Copy audio folders into /Music/Stories/, or open Cloud Sources to sign in to Quark / Baidu / WebDAV and mount any folder to the home screen.",
+        st3_t: "Enable Kids Lock & Hand It Over",
+        st3_d: "Tap \"Set as Default Launcher\" or \"Enable Screen Pinning\" at the top of Parent Control, set daily time & volume caps, and enjoy peaceful bedtime stories.",
+        cl_heading: "Recent Releases",
+        cl_sub: "Actively maintained based on real-world parent feedback.",
+        cl_125: "In-app auto-update inside Parent Control with jsDelivr / CN mirror fallback and SHA-256 verification.",
+        cl_124: "Fixed daily limit reset after granting bonus minutes; added custom daily duration input (1–600 min).",
+        cl_123: "Added one-tap Default Launcher & Screen Pinning lock card, plus Android 13–17 predictive back support.",
+        cl_122: "Fixed Baidu mobile login redirect and Quark desktop UA login so both sign in cleanly inside the app.",
+        cl_121: "Android 13/14 media audio permissions, tablet 3-column grid, and small-screen / large-font layout polish.",
+        footer_copy: "CloudEar · Released under GNU GPL-3.0 License",
+        footer_releases: "Releases",
+        footer_issues: "Issues"
+      },
+      zh: {
+        brand: "CloudEar · 小云朵故事机",
+        nav_features: "核心特性",
+        nav_screenshots: "界面预览",
+        nav_quickstart: "快速上手",
+        nav_changelog: "更新日志",
+        hero_eyebrow: "开源免费 · GPL-3.0 · 支持 Android 8.0 – 17",
+        hero_title: "把闲置旧安卓手机变成<span>温暖的儿童故事机</span>",
+        hero_desc: "专为睡前故事打造的绘本风开源桌面与播放器。支持本地 MP3 与网盘挂载，一键锁机防误退，内置每日时长、夜间禁听与听力音量上限保护。",
+        cta_download: "下载最新 APK",
+        cta_mirror: "国内加速下载",
+        cta_github: "查看源码",
+        meta_free: "✓ 完全免费开源",
+        meta_noads: "✓ 零广告 · 零追踪",
+        meta_pin: "✓ 默认家长密码：1234",
+        badge_top: "🌙 息屏自动连播",
+        badge_bottom: "🛡️ 防误退儿童锁机",
+        story_title: "为什么要做小云朵？",
+        story_body: "以前用一台旧华为 P9 给孩子放睡前故事，孩子总容易误点短视频、浏览器和广告弹窗；用网盘 App 听故事又经常乱序、息屏不续播；用通用 Kiosk 锁机界面又太冰冷。于是我们做了 CloudEar（小云朵故事机），让旧安卓手机轻松变身好看、好用、省心的儿童故事机。",
+        feat_heading: "为孩子的小耳朵与家长的省心而设计",
+        feat_sub: "无需额外购买故事机硬件，一台旧手机搞定全部需求。",
+        f1_t: "防误退儿童锁机",
+        f1_d: "支持一键「设为默认儿童桌面」与系统原生「屏幕固定」，锁住上滑、最近任务与下拉状态栏，同时保留电源键正常息屏锁屏。",
+        f2_t: "多网盘挂载 + 离线缓存",
+        f2_d: "支持本地音频目录，以及夸克网盘、百度网盘、WebDAV（AList / NAS / 坚果云）目录直挂首页，Media3 边播边缓存 512MB。",
+        f3_t: "每日时长 & 夜间禁听",
+        f3_d: "支持预设或自定义 1–600 分钟每日限额、临时加时与夜间禁听时段，到点自动温和息屏提示「小耳朵要休息啦」。",
+        f4_t: "儿童听力音量上限",
+        f4_d: "实时强制限制最高媒体音量（30%–100%），防止孩子误按音量键损伤听力。",
+        f5_t: "真正的听书级播放体验",
+        f5_d: "自然数字序排集、每集精确断点续播、息屏持续自动连播下一集，支持睡眠定时与 0.8x–1.5x 倍速。",
+        f6_t: "应用内免翻墙自动更新",
+        f6_d: "家长控制中心内置静默检测更新，自动切换 jsDelivr / 国内加速线路下载，并自动校验 SHA-256 防坏包。",
+        shot_heading: "温暖柔和的绘本风界面",
+        shot_sub: "点击任意截图可查看大图。",
+        s1: "儿童首页",
+        s2: "故事集列表",
+        s3: "睡前播放器",
+        s4: "家长控制中心",
+        s5: "网盘故事源",
+        qs_heading: "3 分钟快速上手",
+        qs_sub: "兼容 Android 8.0 – 17 手机与平板，无需 Root，无需连接电脑。",
+        st1_t: "安装并进入家长控制",
+        st1_d: "安装 APK 打开后，长按右上角 🔒 图标进入家长控制中心（默认密码 1234，建议第一时间修改）。",
+        st2_t: "导入本地音频或挂载网盘",
+        st2_d: "将故事文件夹放入 /Music/Stories/，或在「网盘故事源」登录夸克 / 百度 / WebDAV，一键挂载目录到首页。",
+        st3_t: "开启防误退锁机即可交给孩子",
+        st3_d: "在家长控制顶部点「设为默认儿童桌面」或「开启屏幕固定」，设好时长与音量上限，安心听睡前故事。",
+        cl_heading: "近期版本更新",
+        cl_sub: "根据真实家长使用反馈持续迭代。",
+        cl_125: "新增应用内自动检查更新，内置 jsDelivr / 国内多线路加速下载与 SHA-256 校验。",
+        cl_124: "修复加时后点选预设时长无法回退的问题，新增自定义每日时长（1–600 分钟）。",
+        cl_123: "新增「设为默认儿童桌面」与「屏幕固定」一键防误退锁机，适配 Android 13–17 手势。",
+        cl_122: "修复百度网盘移动端登录跳转与夸克网盘强制下载提示问题，内置登录更顺畅。",
+        cl_121: "适配 Android 13/14 音频权限，优化小屏、大字体和平板三栏排版。",
+        footer_copy: "CloudEar 小云朵故事机 · 基于 GNU GPL-3.0 协议开源",
+        footer_releases: "版本下载",
+        footer_issues: "问题反馈"
+      }
+    };
+
+    function setLang(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.title = lang === "zh"
+        ? "CloudEar 小云朵故事机 — 把旧安卓手机变成开源儿童故事机"
+        : "CloudEar — Open-Source Kids' Audio Story Player for Old Android Phones";
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach(el => {
+        const key = el.getAttribute("data-i18n-html");
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      document.getElementById("btn-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-zh").classList.toggle("active", lang === "zh");
+      try { localStorage.setItem("cloudear_lang", lang); } catch (_) {}
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+
+    // Initialize language: URL ?lang= > localStorage > default English
+    (function initLang() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("lang");
+      let saved = null;
+      try { saved = localStorage.getItem("cloudear_lang"); } catch (_) {}
+      setLang(q === "zh" || q === "en" ? q : (saved === "zh" || saved === "en" ? saved : "en"));
+    })();
+
+    // Auto-sync latest version badge & APK download links from version.json
+    fetch("https://cdn.jsdelivr.net/gh/tab16360/CloudEar@main/version.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.versionName || !data.apkUrl) return;
+        document.getElementById("ver-badge").textContent = "v" + data.versionName;
+        document.getElementById("dl-primary").href = data.apkUrl;
+        document.getElementById("dl-mirror").href = "https://gh-proxy.com/" + data.apkUrl;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
